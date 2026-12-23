@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+    th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #ddd; }
+    .amount { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-cell { width: 45%; }
+    .bar { height: 0.8rem; background: #3b76c4; border-radius: 2px; }
+    tfoot td { font-weight: bold; }
+    .error { color: #a40000; }
+  </style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <form method="get" action="/">
+    <label for="month">Month:</label>
+    <input type="month" id="month" name="month" value="{{ month }}" placeholder="YYYY-MM">
+    <button type="submit">Filter</button>
+    {% if month %}<a href="/">Show all</a>{% endif %}
+  </form>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% if rows %}
+    <h2>Expenses{% if month %} for {{ month }}{% endif %}</h2>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Category</th><th class="amount">Amount</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.date }}</td>
+          <td>{{ row.category }}</td>
+          <td class="amount">{{ "%.2f"|format(row.amount) }}</td>
+          <td>{{ row.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Totals by category</h2>
+    <table>
+      <thead>
+        <tr><th>Category</th><th class="amount">Total</th><th class="bar-cell"></th></tr>
+      </thead>
+      <tbody>
+        {% for category, total in totals.items() %}
+        <tr>
+          <td>{{ category }}</td>
+          <td class="amount">{{ "%.2f"|format(total) }}</td>
+          <td class="bar-cell"><div class="bar" style="width: {{ (total / largest * 100) if largest > 0 else 0 }}%"></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td>Grand total</td><td class="amount">{{ "%.2f"|format(grand) }}</td><td></td></tr>
+      </tfoot>
+    </table>
+  {% elif month %}
+    <p>No expenses for {{ month }}.</p>
+  {% elif not error or error.startswith("Month") %}
+    <p>No expenses yet.</p>
+  {% endif %}
+</body>
+</html>
