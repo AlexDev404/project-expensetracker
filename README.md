@@ -100,21 +100,8 @@ than overwriting your data.
 
 ## Architecture
 
-The code is layered, with a light form of CQRS (Command Query Responsibility
-Segregation): changing data and reading data are kept in separate modules.
-
-```
-tracker.py (CLI)                     app.py (web, read-only)
-   |              \                       |
-commands.py        \------------------ queries.py
-add, delete                            list, filter, totals
-   |      \                               |
-   |       domain.py (rules)              |
-   +------------- repository.py ----------+
-                        |
-                   expenses.csv
-```
-
+- The code is layered, with a light form of CQRS (Command Query Responsibility
+Segregation) so changing data and reading data are kept in separate modules.
 - The interfaces only prompt, print and render.
 - The validation rules live in one place, `domain.py`.
 - Only `repository.py` knows the data is a CSV file.
